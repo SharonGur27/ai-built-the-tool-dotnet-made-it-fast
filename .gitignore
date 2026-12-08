@@ -1,0 +1,6 @@
+bin/
+obj/
+corpus/
+artifacts/
+*.user
+.vs/

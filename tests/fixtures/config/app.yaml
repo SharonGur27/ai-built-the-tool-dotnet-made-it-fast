@@ -1,0 +1,9 @@
+# Application configuration (DUMMY values for SecretScan tests)
+aws:
+  access_key_id: AKIAFAKEDUMMY2345XYZ
+  secret_access_key: not-a-real-secret
+slack:
+  bot_token: "xoxb-0000000000-1111111111-FAKEdummyT0kenValue"
+  webhook: https://hooks.slack.com/services/TFAKE0000/BDUMMY0000/FakeDummyWebhookPath0123456
+payments:
+  stripe_key: sk_test_FAKEdummy0000abcXYZ123

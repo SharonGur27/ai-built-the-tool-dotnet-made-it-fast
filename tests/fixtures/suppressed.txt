@@ -1,0 +1,5 @@
+# Every line below is a candidate that must NOT be reported.
+aws_example = AKIAIOSFODNN7EXAMPLE
+low_entropy = ghp_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+allowed = ghp_FAKEdummy0000AllowedValue123456789ab  # gitleaks:allow
+gcp_doc_key = "AIzaSyabcdefghijklmnopqrstuvwxyz1234567"

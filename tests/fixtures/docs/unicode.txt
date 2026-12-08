@@ -1,0 +1,2 @@
+clé=AKIAFAKEDUMMY7654ABC
+naïve but not a secret
