@@ -1,0 +1,7 @@
+{ "variants": [
+ { "exe": "<repo>\\artifacts\\baseline-net11\\secretscan.exe", "name": "net11-help", "workdir": "<repo>", "args": ["--help"] },
+ { "exe": "<repo>\\artifacts\\baseline-net11\\secretscan.exe", "name": "net11-list-rules", "workdir": "<repo>", "args": ["--list-rules"] },
+ { "exe": "<repo>\\artifacts\\baseline-net11\\secretscan.exe", "name": "net11-empty", "workdir": "<repo>", "args": ["corpus/empty"] },
+ { "exe": "<repo>\\artifacts\\baseline-net10\\secretscan.exe", "name": "net10-help", "workdir": "<repo>", "args": ["--help"] },
+ { "exe": "<repo>\\artifacts\\baseline-net10\\secretscan.exe", "name": "net10-list-rules", "workdir": "<repo>", "args": ["--list-rules"] }
+], "warmup": 1, "runs": 9 }

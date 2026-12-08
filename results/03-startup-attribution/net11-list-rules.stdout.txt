@@ -1,0 +1,14 @@
+aws-access-token	Identified a pattern that may indicate AWS credentials, risking unauthorized cloud resource access and data breaches on AWS platforms.
+gcp-api-key	Uncovered a GCP API key, which could lead to unauthorized access to Google Cloud services and data breaches.
+github-fine-grained-pat	Found a GitHub Fine-Grained Personal Access Token, risking unauthorized repository access and code manipulation.
+github-oauth	Discovered a GitHub OAuth Access Token, posing a risk of compromised GitHub account integrations and data leaks.
+github-pat	Uncovered a GitHub Personal Access Token, potentially leading to unauthorized repository access and sensitive content exposure.
+gitlab-pat	Identified a GitLab Personal Access Token, risking unauthorized access to GitLab repositories and codebase exposure.
+jwt	Uncovered a JSON Web Token, which may lead to unauthorized access to web applications and sensitive user data.
+npm-access-token	Uncovered an npm access token, potentially compromising package management and code repository access.
+private-key	Identified a Private Key, which may compromise cryptographic security and sensitive data encryption.
+sendgrid-api-token	Detected a SendGrid API token, posing a risk of unauthorized email service operations and data exposure.
+shopify-access-token	Uncovered a Shopify access token, which could lead to unauthorized e-commerce platform access and data breaches.
+slack-bot-token	Identified a Slack Bot token, which may compromise bot integrations and communication channel security.
+slack-webhook-url	Discovered a Slack Webhook, which could lead to unauthorized message posting and data leakage in Slack channels.
+stripe-access-token	Found a Stripe Access Token, posing a risk to payment processing services and sensitive financial data.

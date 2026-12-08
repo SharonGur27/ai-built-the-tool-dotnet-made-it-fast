@@ -1,0 +1,54 @@
+{
+  "variants": [
+    {
+      "exe": "<repo>\\artifacts\\baseline-net11\\secretscan.exe",
+      "name": "base-net11-real",
+      "workdir": "<repo>",
+      "args": [
+        "corpus/runtime/src/libraries"
+      ]
+    },
+    {
+      "exe": "<repo>\\artifacts\\baseline-net10\\secretscan.exe",
+      "name": "base-net10-real",
+      "workdir": "<repo>",
+      "args": [
+        "corpus/runtime/src/libraries"
+      ]
+    },
+    {
+      "exe": "<repo>\\artifacts\\baseline-net11\\secretscan.exe",
+      "name": "base-net11-synth",
+      "workdir": "<repo>",
+      "args": [
+        "corpus/synthetic"
+      ]
+    },
+    {
+      "exe": "<repo>\\artifacts\\baseline-net10\\secretscan.exe",
+      "name": "base-net10-synth",
+      "workdir": "<repo>",
+      "args": [
+        "corpus/synthetic"
+      ]
+    },
+    {
+      "exe": "<repo>\\artifacts\\baseline-net11\\secretscan.exe",
+      "name": "base-net11-startup",
+      "workdir": "<repo>",
+      "args": [
+        "corpus/empty"
+      ]
+    },
+    {
+      "exe": "<repo>\\artifacts\\baseline-net10\\secretscan.exe",
+      "name": "base-net10-startup",
+      "workdir": "<repo>",
+      "args": [
+        "corpus/empty"
+      ]
+    }
+  ],
+  "warmup": 1,
+  "runs": 7
+}
