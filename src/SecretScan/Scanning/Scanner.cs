@@ -47,32 +47,37 @@ public sealed class Scanner
             .ThenBy(f => f.RelativePath, StringComparer.Ordinal)
             .ToList();
 
+        // Files are read and scanned concurrently (each file is independent; Regex instances are
+        // thread-safe), but every per-file outcome is stored at the file's index and merged in
+        // order afterwards, so findings, counters and warnings are identical to a sequential scan.
+        var outcomes = new FileOutcome[ordered.Count];
+        Parallel.For(
+            0,
+            ordered.Count,
+            new ParallelOptions { MaxDegreeOfParallelism = Environment.ProcessorCount },
+            i => outcomes[i] = ScanOne(ordered[i]));
+
         var result = new ScanResult();
-        foreach (var file in ordered)
+        for (var i = 0; i < ordered.Count; i++)
         {
-            ReadStatus status;
-            string text;
-            long length;
-            try
-            {
-                status = FileContentReader.Read(file.FullPath, out text, out length);
-            }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Security.SecurityException)
+            var file = ordered[i];
+            var outcome = outcomes[i];
+            if (outcome.Error is not null)
             {
                 result.FilesUnreadable++;
-                _warn($"cannot read '{file.DisplayPath}': {ex.Message}");
+                _warn($"cannot read '{file.DisplayPath}': {outcome.Error}");
                 continue;
             }
 
-            if (status == ReadStatus.Binary)
+            if (outcome.Status == ReadStatus.Binary)
             {
                 result.FilesSkippedBinary++;
                 continue;
             }
 
             result.FilesScanned++;
-            result.BytesScanned += length;
-            foreach (var detection in Detector.Detect(text, _rules))
+            result.BytesScanned += outcome.Length;
+            foreach (var detection in outcome.Detections!)
             {
                 result.Findings.Add(new Finding(file, detection));
             }
@@ -81,4 +86,28 @@ public sealed class Scanner
         result.ElapsedMilliseconds = stopwatch.ElapsedMilliseconds;
         return result;
     }
+
+    private FileOutcome ScanOne(FileEntry file)
+    {
+        ReadStatus status;
+        string text;
+        long length;
+        try
+        {
+            status = FileContentReader.Read(file.FullPath, out text, out length);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Security.SecurityException)
+        {
+            return new FileOutcome(default, 0, null, ex.Message);
+        }
+
+        if (status == ReadStatus.Binary)
+        {
+            return new FileOutcome(status, length, null, null);
+        }
+
+        return new FileOutcome(status, length, Detector.Detect(text, _rules), null);
+    }
+
+    private readonly record struct FileOutcome(ReadStatus Status, long Length, List<Detection>? Detections, string? Error);
 }
