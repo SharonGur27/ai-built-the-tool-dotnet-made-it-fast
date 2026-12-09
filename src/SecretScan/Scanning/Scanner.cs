@@ -90,11 +90,13 @@ public sealed class Scanner
     private FileOutcome ScanOne(FileEntry file)
     {
         ReadStatus status;
-        string text;
+        char[]? chars;
+        int charCount;
         long length;
         try
         {
-            status = FileContentReader.Read(file.FullPath, out text, out length);
+            // Pooled buffers: no per-file byte[] or string (results/06: ~1 GB allocated per real-corpus run).
+            status = FileContentReader.ReadPooled(file.FullPath, out chars, out charCount, out length);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Security.SecurityException)
         {
@@ -106,7 +108,14 @@ public sealed class Scanner
             return new FileOutcome(status, length, null, null);
         }
 
-        return new FileOutcome(status, length, Detector.Detect(text, _rules), null);
+        try
+        {
+            return new FileOutcome(status, length, Detector.Detect(chars.AsSpan(0, charCount), _rules), null);
+        }
+        finally
+        {
+            System.Buffers.ArrayPool<char>.Shared.Return(chars!);
+        }
     }
 
     private readonly record struct FileOutcome(ReadStatus Status, long Length, List<Detection>? Detections, string? Error);

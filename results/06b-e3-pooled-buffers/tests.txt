@@ -1,0 +1,10 @@
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+  SecretScan -> <repo>\src\SecretScan\bin\Release\net11.0\secretscan.dll
+  SecretScan -> <repo>\src\SecretScan\bin\Release\net10.0\secretscan.dll
+  CorpusGen -> <repo>\tools\CorpusGen\bin\Release\net11.0\corpusgen.dll
+  SecretScan.Tests -> <repo>\tests\SecretScan.Tests\bin\Release\net11.0\SecretScan.Tests.dll
+Test run for <repo>\tests\SecretScan.Tests\bin\Release\net11.0\SecretScan.Tests.dll (.NETCoreApp,Version=v11.0)
+A total of 1 test files matched the specified pattern.
+
+Passed!  - Failed:     0, Passed:   201, Skipped:     0, Total:   201, Duration: 3 s - SecretScan.Tests.dll (net11.0)

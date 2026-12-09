@@ -31,7 +31,10 @@ public static class Detector
         return [.. chars];
     }
 
-    public static List<Detection> Detect(string text, IReadOnlyList<Rule> rules)
+    public static List<Detection> Detect(string text, IReadOnlyList<Rule> rules) => Detect(text.AsSpan(), rules);
+
+    /// <summary>Span overload so callers can scan pooled buffers; no reference to <paramref name="text"/> is retained.</summary>
+    public static List<Detection> Detect(ReadOnlySpan<char> text, IReadOnlyList<Rule> rules)
     {
         var detections = new List<Detection>();
         if (text.Length == 0)
@@ -47,7 +50,7 @@ public static class Detector
         // SIGN -> 'k'). Such texts are rare, so they use the original lower-cased gate; all other texts
         // use one case-insensitive multi-string search per rule with no lower-cased copy.
         // (A per-regex argument is not enough: slack-webhook-url's '.' lets a match omit the keyword.)
-        var useLoweredGate = text.AsSpan().ContainsAny(NonAsciiCaseFoldingToAscii);
+        var useLoweredGate = text.ContainsAny(NonAsciiCaseFoldingToAscii);
         string? lowered = null;
 
         foreach (var rule in rules)
@@ -55,19 +58,19 @@ public static class Detector
             if (rule.KeywordSearch is { } keywords)
             {
                 var pass = useLoweredGate
-                    ? LoweredContainsKeyword(rule, lowered ??= text.ToLowerInvariant())
-                    : text.AsSpan().ContainsAny(keywords);
+                    ? LoweredContainsKeyword(rule, lowered ??= new string(text).ToLowerInvariant())
+                    : text.ContainsAny(keywords);
                 if (!pass)
                 {
                     continue;
                 }
             }
 
-            for (var match = rule.Regex.Match(text); match.Success; match = match.NextMatch())
+            foreach (var match in rule.Regex.EnumerateMatches(text))
             {
                 var start = match.Index;
                 // Like gitleaks: strings.Trim(match, "\n"), the end offset becomes start + len(secret).
-                var secret = match.Value.Trim('\n');
+                var secret = text.Slice(match.Index, match.Length).Trim('\n').ToString();
                 var end = start + secret.Length;
 
                 if (LineContainsAllowMarker(text, start, end))
@@ -134,24 +137,32 @@ public static class Detector
     }
 
     /// <summary>Checks the full line(s) spanned by [start, end) for the gitleaks:allow marker.</summary>
-    private static bool LineContainsAllowMarker(string text, int start, int end)
+    private static bool LineContainsAllowMarker(ReadOnlySpan<char> text, int start, int end)
     {
-        var lineStart = start == 0 ? 0 : text.LastIndexOf('\n', start - 1) + 1;
-        var lineEnd = end >= text.Length ? -1 : text.IndexOf('\n', end);
+        var lineStart = start == 0 ? 0 : text[..start].LastIndexOf('\n') + 1;
+        var lineEnd = -1;
+        if (end < text.Length)
+        {
+            var rel = text[end..].IndexOf('\n');
+            lineEnd = rel < 0 ? -1 : end + rel;
+        }
+
         if (lineEnd < 0)
         {
             lineEnd = text.Length;
         }
 
-        return text.AsSpan(lineStart, lineEnd - lineStart).Contains(AllowMarker, StringComparison.Ordinal);
+        return text.Slice(lineStart, lineEnd - lineStart).Contains(AllowMarker, StringComparison.Ordinal);
     }
 
-    private static int[] IndexNewlines(string text)
+    private static int[] IndexNewlines(ReadOnlySpan<char> text)
     {
         var list = new List<int>();
-        for (var i = text.IndexOf('\n'); i >= 0; i = text.IndexOf('\n', i + 1))
+        var offset = 0;
+        for (var rel = text.IndexOf('\n'); rel >= 0; rel = text[offset..].IndexOf('\n'))
         {
-            list.Add(i);
+            list.Add(offset + rel);
+            offset += rel + 1;
         }
 
         return [.. list];
