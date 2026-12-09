@@ -1,0 +1,14 @@
+{ "variants": [
+  { "exe": "C:\\Users\\<user>\\AppData\\Local\\Microsoft\\WinGet\\Packages\\Gitleaks.Gitleaks_Microsoft.Winget.Source_8wekyb3d8bbwe\\gitleaks.exe", "name": "A-gitleaks-real", "workdir": "<repo>", "args": ["dir", "corpus/runtime/src/libraries", "--config", "docs/gitleaks-equivalent.toml", "--max-decode-depth", "0", "--redact", "--no-banner", "--report-format", "json", "--report-path", "-"] },
+  { "exe": "<repo>\\artifacts\\baseline-net11\\secretscan.exe", "name": "B-baseline-real", "workdir": "<repo>", "args": ["corpus/runtime/src/libraries"] },
+  { "exe": "<repo>\\artifacts\\final-net11-ec387c8\\secretscan.exe", "name": "C-final-real", "workdir": "<repo>", "args": ["corpus/runtime/src/libraries"] },
+  { "exe": "<repo>\\artifacts\\aot-net11-26984eb\\secretscan.exe", "name": "D-aot-real", "workdir": "<repo>", "args": ["corpus/runtime/src/libraries"] },
+  { "exe": "C:\\Users\\<user>\\AppData\\Local\\Microsoft\\WinGet\\Packages\\Gitleaks.Gitleaks_Microsoft.Winget.Source_8wekyb3d8bbwe\\gitleaks.exe", "name": "A-gitleaks-synth", "workdir": "<repo>", "args": ["dir", "corpus/synthetic", "--config", "docs/gitleaks-equivalent.toml", "--max-decode-depth", "0", "--redact", "--no-banner", "--report-format", "json", "--report-path", "-"] },
+  { "exe": "<repo>\\artifacts\\baseline-net11\\secretscan.exe", "name": "B-baseline-synth", "workdir": "<repo>", "args": ["corpus/synthetic"] },
+  { "exe": "<repo>\\artifacts\\final-net11-ec387c8\\secretscan.exe", "name": "C-final-synth", "workdir": "<repo>", "args": ["corpus/synthetic"] },
+  { "exe": "<repo>\\artifacts\\aot-net11-26984eb\\secretscan.exe", "name": "D-aot-synth", "workdir": "<repo>", "args": ["corpus/synthetic"] },
+  { "exe": "C:\\Users\\<user>\\AppData\\Local\\Microsoft\\WinGet\\Packages\\Gitleaks.Gitleaks_Microsoft.Winget.Source_8wekyb3d8bbwe\\gitleaks.exe", "name": "A-gitleaks-empty", "workdir": "<repo>", "args": ["dir", "corpus/empty", "--config", "docs/gitleaks-equivalent.toml", "--max-decode-depth", "0", "--redact", "--no-banner", "--report-format", "json", "--report-path", "-"] },
+  { "exe": "<repo>\\artifacts\\baseline-net11\\secretscan.exe", "name": "B-baseline-empty", "workdir": "<repo>", "args": ["corpus/empty"] },
+  { "exe": "<repo>\\artifacts\\final-net11-ec387c8\\secretscan.exe", "name": "C-final-empty", "workdir": "<repo>", "args": ["corpus/empty"] },
+  { "exe": "<repo>\\artifacts\\aot-net11-26984eb\\secretscan.exe", "name": "D-aot-empty", "workdir": "<repo>", "args": ["corpus/empty"] }
+], "warmup": 1, "runs": 9 }
