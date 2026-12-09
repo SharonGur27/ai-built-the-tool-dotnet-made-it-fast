@@ -1,0 +1,6 @@
+{ "variants": [
+ { "exe": "<repo>\\artifacts\\e2-keywords-net11-v2\\secretscan.exe", "name": "cur-help", "workdir": "<repo>", "args": ["--help"] },
+ { "exe": "<repo>\\artifacts\\e2-keywords-net11-v2\\secretscan.exe", "name": "cur-empty", "workdir": "<repo>", "args": ["corpus/empty"] },
+ { "exe": "C:\\Program Files\\dotnet\\dotnet.exe", "name": "muxer-dll-help", "workdir": "<repo>", "args": ["<repo>\\artifacts\\e2-keywords-net11-v2\\secretscan.dll", "--help"] },
+ { "exe": "C:\\Windows\\System32\\cmd.exe", "name": "cmd-exit", "workdir": "<repo>", "args": ["/c", "exit 0"] }
+], "warmup": 1, "runs": 9 }
