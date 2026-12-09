@@ -1,0 +1,1 @@
+secretscan: 25226 files scanned, 80 skipped (binary), 0 unreadable, 328242058 bytes scanned, 97 findings, 830 ms
