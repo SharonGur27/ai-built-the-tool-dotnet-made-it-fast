@@ -42,7 +42,8 @@ equivalent Gitleaks config: `docs/gitleaks-equivalent.toml`.
   bytes): all variants on both runtimes produce identical output (97 findings, `647994b5ee74…`). This is
   self-consistency only; there is no external ground truth.
 - [MEASURED] During resumption a real semantic defect in the first E2 version was found and fixed (see §6).
-- Not established: equivalence with Gitleaks at runtime (Gitleaks is not installed).
+- [MEASURED] Gitleaks 8.30.1 with the equivalent config reports identical (path, line, rule, len, fingerprint)
+  findings on both corpora (§7). Native AOT output is byte-identical to the framework-dependent build (§9).
 
 ## 4. Baseline commit
 
@@ -97,9 +98,42 @@ Overall [MEASURED, results/05b]: baseline → final: real **3098.5 → 1116.0 ms
 
 ## 7. Comparison with Gitleaks
 
-**Not performed.** Gitleaks is not installed (`Get-Command gitleaks` → none) and was not installed per the
-no-dependency rule. No speed claim versus Gitleaks can be made. Equivalence is also incomplete (§2).
+Gitleaks 8.30.1 (winget `Gitleaks.Gitleaks`, installed with user approval after the overnight run), config
+`docs/gitleaks-equivalent.toml`, `gitleaks dir <path> --config docs/gitleaks-equivalent.toml --max-decode-depth 0
+--redact --no-banner --report-format json`, same working directory and relative paths (`results/09-gitleaks`).
 
+**Equivalence [MEASURED]** (`bench/scripts/gitleaks-diff.ps1`, (path, line, rule) tuples):
+
+| corpus | SecretScan | Gitleaks | only SecretScan | only Gitleaks |
+|---|---|---|---|---|
+| real | 97 | 97 | 0 | 0 |
+| synthetic (also = oracle) | 176 | 176 | 0 | 0 |
+| empty | 0 | 0 | 0 | 0 |
+| tests/fixtures | 19 | 20 | 0 | 1 (`assets/blob.dat`, documented binary-detection difference) |
+
+Secret length + fingerprint also match 97/97 and 176/176 (computed in memory from a piped unredacted run; nothing
+unredacted stored). Scope differences on the real corpus, none affecting findings: 80 NUL-binary files (55 scanned
+by Gitleaks, 25 skipped by it as PE), 117 text files Gitleaks skips as "archives" by file name (e.g. `*Tar*`,
+`*Brotli*`, `*.targets`) – **not previously documented in RULES.md**; bytes scanned 329,698,434 (Gitleaks) vs
+328,242,058. **Verdict: equivalent findings on these two corpora**; general semantic differences remain (§2,
+binary/archive detection, `.git` dirs, 100 KB fragments, decoding disabled, U+017F, octokit allowlist).
+
+**Performance [MEASURED]** (`results/09-gitleaks/bench`, 1 warmup + 9 runs, interleaved, one session):
+
+| variant | real wall ms | real CPU ms | real peak WS MB | synth wall ms | synth CPU ms | empty wall ms |
+|---|---|---|---|---|---|---|
+| A Gitleaks 8.30.1 | 7226.6 [6736.2–7601.1] | 20140.6 | 67.8 | 1351.7 [1303.2–1484.4] | 5390.6 | 392.7 |
+| B C# baseline (FD) | 3700.0 [3289.3–4040.6] | 3187.5 | 234.2 | 960.7 [897.1–1110.6] | 734.4 | 328.5 |
+| C C# optimized (FD) | 1257.1 [1202.7–1400.4] | 5328.1 | 175.6 | 608.5 [559.5–695.8] | 1234.4 | 341.2 |
+| D C# optimized Native AOT | **972.2** [947.4–1034.7] | 5609.4 | 190.2 | **320.4** [297.8–339.9] | 1093.8 | **77.1** |
+
+Real corpus: Gitleaks takes 7.4× the wall time of D, 5.7× of C, 2.0× of B, and ≈3.6× the CPU of C/D; Gitleaks uses
+the least memory (≈68 MB, 100 KB chunked reads vs whole-file reads). Executables: gitleaks.exe 22.6 MB; AOT exe
+2.7 MB; FD app 142 KB + shared runtime (≈87 MB). [DOC, gitleaks source] Gitleaks walks with one `filepath.WalkDir`
+and scans files in goroutines (max 40 in flight), regex engine go-re2 (wasilibs). Gitleaks report order is
+non-deterministic (synthetic stdout: 10 distinct hashes in 10 runs incl. warmup; real: 2).
+Caveat: one session, one machine, equivalent only on these corpora with decoding disabled; Gitleaks' first
+(warmup) real-corpus run took 36.9 s (cold, excluded). Present as "on this workload and config", not as a general win.
 ## 8. .NET 11 Regex findings / .NET 11 attribution
 
 - [MEASURED] Regex is < 1 % of sampled time and ≈13 ms of startup; regex source generation and .NET 11 regex
@@ -130,30 +164,52 @@ no-dependency rule. No speed claim versus Gitleaks can be made. Equivalence is a
 
 ## 9. Native AOT findings
 
-**Blocked** (`results/08-aot`, attempt logs included).
-1. Multi-target restore needs 10.0.16 AOT/runtime packs not in the local cache (NU1102).
-2. With `-p:TargetFrameworks=net11.0`: managed build succeeds, native link fails – `vswhere.exe failed to locate
-   Visual Studio with Microsoft.VisualStudio.Component.VC.Tools.x86.x64` (no "Desktop development with C++"
-   workload). Installing it requires your approval. No AOT size/startup/runtime numbers exist.
-- [DOC/HYPOTHESIS] Under Native AOT `RegexOptions.Compiled` falls back to the interpreter; with regex < 1 % this is
-  unlikely to matter, but it is unmeasured.
+Initially blocked (`results/08-aot`: missing net10 AOT packs for multi-target restore, then no MSVC C++ tools).
+After the C++ workload was present, published with
+`dotnet publish src\SecretScan -c Release -f net11.0 -r win-x64 -p:PublishAot=true -p:TargetFrameworks=net11.0
+-o artifacts\aot-net11-26984eb` restoring only from the local cache, no project changes (`results/08b-aot`).
+
+- [MEASURED] 0 trim/AOT (IL2xxx/IL3xxx) warnings (`results/08b-aot/publish.log`).
+- [MEASURED] Identical output to the FD build: real `647994b5ee74`, synth `ed2c7941b116` (= oracle), fixtures,
+  `--list-rules`, `--help`, empty.
+- [DOC] `RegexOptions.Compiled` needs Reflection.Emit and is a no-op under Native AOT; [MEASURED] the AOT binary
+  contains `RegexInterpreter` but no `RegexCompiler`, so all rules run interpreted – with no measurable penalty here
+  (AOT user CPU was not higher), consistent with regex < 1 %. AOT could not be profiled (dotnet-trace cannot attach).
+
+| variant (same session, 9 runs) | FD net11 | Native AOT | Δ |
+|---|---|---|---|
+| real wall ms | 1330.2 [1288.2–1594.8] | 1049.3 [983.4–1167.7] | −21 % |
+| synth wall ms | 685.2 [610.6–811.1] | 353.9 [330.1–389.1] | −48 % |
+| empty wall ms (startup) | 405.3 [360.0–442.4] | 84.9 [76.5–100.4] | −79 % |
+| `--help` wall ms | 373.6 [308.3–431.2] | 89.0 [83.4–97.1] | −76 % |
+| synth peak WS MB | 49.7 | 28.9 | −42 % |
+| size | 142 KB + 87 MB shared runtime | 2.7 MB exe | |
+
+[MEASURED] The absolute saving on full scans (≈280–330 ms) equals the startup saving: AOT removes host/runtime
+startup (and JIT), it does not make the scan loop faster. This is a deployment effect, not a .NET 11-specific one
+(no net10 AOT build was possible offline).
 - Anomaly: ILCompiler **11.0.1** packages appeared in the NuGet cache at 00:42:03, 5 s after the overnight
   `dotnet publish -r win-x64` of E2 (00:41:58), which suggests that restore downloaded them [HYPOTHESIS].
 
 ## 10. GO / NO-GO
 
-**GO for a short, honest demo; NO-GO for "vs Gitleaks" or "AOT" or ".NET 11 made Regex fast" claims.**
+**GO** for an 8–10-minute segment, framed honestly. Not supported: ".NET 11 made Regex fast", "faster than
+Gitleaks in general".
 
-Can it support an 8–10-minute segment? Yes, with this storyline:
-1. AI-written baseline is correct (oracle match, 191 tests) but sequential – 3.1 s on dotnet/runtime sources.
-2. Profiling shows it is kernel-I/O bound and regex is < 1 % – the intuitive "optimize the regex" would be wrong;
-   includes a profiler-artifact lesson (DestroyScout).
-3. E1 parallelism: 3.1 s → 1.15 s, identical output. E2 `SearchValues<string>`: same wall, −20 % user CPU.
-4. Negative result E3: −75 % allocations, no wall-time win – "fix the bottleneck you measured".
-5. Same code on .NET 10 vs 11: −17 % CPU, small wall change, honestly explained.
-Live demo (2–3 min): `secretscan corpus/synthetic` baseline vs final (~0.9 s vs ~0.57 s) with `Get-FileHash`
-on both outputs; the larger real-corpus gap needs the 330 MB corpus on the demo machine and warm file cache.
+Storyline:
+1. AI-written baseline is correct (oracle match, identical findings to Gitleaks 8.30.1 on both corpora) but
+   sequential – 3.1–3.7 s on dotnet/runtime sources.
+2. Profiling: kernel-I/O bound, regex < 1 % – "optimize the regex" would be wrong; profiler-artifact lesson.
+3. E1 parallelism (−63 % wall), E2 `SearchValues<string>` (−20 % user CPU; Kelvin-sign correctness bug caught by tests).
+4. Negative result E3: −75 % allocations, no wall-time win.
+5. .NET 10 → 11, same code: −17–24 % CPU, small wall change.
+6. Native AOT: startup 405 → 85 ms; synth scan 685 → 354 ms; 2.7 MB exe.
+7. Gitleaks, same 14 rules, same findings: 7.2 s vs 0.97 s (AOT) on this workload – with the equivalence caveats.
 
+Live demo (2–3 min): `corpus/synthetic` – Gitleaks (~1.35 s) vs baseline (~0.96 s) vs AOT (~0.32 s), then
+`Get-FileHash` on the C# outputs and the tuple diff vs Gitleaks. Needs warm file cache; rehearse on the demo machine.
+Security note: never run Gitleaks with `--log-level trace/debug` on screen – trace lines print raw values even
+with `--redact` (observed once on fixtures; log deleted, never committed).
 ## Reproduction
 
 ```
@@ -166,6 +222,6 @@ artifacts/benchrunner/BenchRunner.exe bench/plans/<plan>.json results/<dir>
 
 Plans: `bench/plans/01-baseline.json`, `03-startup-attribution.json`, `04-e1-parallel.json`,
 `05-e2-keywords.json` (interrupted), `05b-e2-keywords.json`, `06-startup-floor.json`,
-`06b-e3-pooled-buffers.json`, `07-net10-vs-net11.json`. Raw data: `results/*/raw.csv`, `summary.md`,
+`06b-e3-pooled-buffers.json`, `07-net10-vs-net11.json`, `08b-aot.json`, `09-gitleaks.json`. Raw data: `results/*/raw.csv`, `summary.md`,
 `notes.md` (each new folder has exact commands). Profiles: `results/02-profile/`, `results/06-profile-current/`,
-`results/07-net10-vs-net11/`. Scripts: `bench/scripts/speedscope-top.ps1`, `gc-summary.ps1`, `raw-stats.ps1`.
+`results/07-net10-vs-net11/`. Scripts: `bench/scripts/speedscope-top.ps1`, `gc-summary.ps1`, `raw-stats.ps1`, `gitleaks-diff.ps1`.
