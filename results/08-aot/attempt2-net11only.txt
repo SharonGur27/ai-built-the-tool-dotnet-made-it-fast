@@ -1,0 +1,4 @@
+  Determining projects to restore...
+  Restored <repo>\src\SecretScan\SecretScan.csproj (in 9 ms).
+  SecretScan -> <repo>\src\SecretScan\bin\Release\net11.0\win-x64\secretscan.dll
+C:\Users\<user>\.nuget\packages\microsoft.dotnet.ilcompiler\11.0.1\build\Microsoft.NETCore.Native.Windows.targets(152,5): error : vswhere.exe failed to locate Visual Studio with Microsoft.VisualStudio.Component.VC.Tools.x86.x64. Ensure you have all the required prerequisites documented at https://aka.ms/nativeaot-prerequisites, in particular the Desktop Development for C++ workload in Visual Studio. For ARM64 development also install C++ ARM64 build tools. [<repo>\src\SecretScan\SecretScan.csproj::TargetFramework=net11.0]

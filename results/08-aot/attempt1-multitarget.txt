@@ -1,0 +1,19 @@
+  Determining projects to restore...
+<repo>\src\SecretScan\SecretScan.csproj : warning NU1603: secretscan depends on Microsoft.DotNet.ILCompiler (>= 10.0.16) but Microsoft.DotNet.ILCompiler 10.0.16 was not found. Microsoft.DotNet.ILCompiler 11.0.0 was resolved instead.
+<repo>\src\SecretScan\SecretScan.csproj : warning NU1603: secretscan depends on Microsoft.NET.ILLink.Tasks (>= 10.0.16) but Microsoft.NET.ILLink.Tasks 10.0.16 was not found. Microsoft.NET.ILLink.Tasks 11.0.0 was resolved instead.
+<repo>\src\SecretScan\SecretScan.csproj : error NU1102: Unable to find package Microsoft.NETCore.App.Runtime.win-x64 with version (= 10.0.16)
+<repo>\src\SecretScan\SecretScan.csproj : error NU1102:   - Found 3 version(s) in C:\Users\<user>\.nuget\packages [ Nearest version: 11.0.0 ]
+<repo>\src\SecretScan\SecretScan.csproj : error NU1102:   - Found 0 version(s) in C:\Program Files\dotnet\library-packs
+<repo>\src\SecretScan\SecretScan.csproj : error NU1102: Unable to find package Microsoft.WindowsDesktop.App.Runtime.win-x64 with version (= 10.0.16)
+<repo>\src\SecretScan\SecretScan.csproj : error NU1102:   - Found 3 version(s) in C:\Users\<user>\.nuget\packages [ Nearest version: 11.0.0 ]
+<repo>\src\SecretScan\SecretScan.csproj : error NU1102:   - Found 0 version(s) in C:\Program Files\dotnet\library-packs
+<repo>\src\SecretScan\SecretScan.csproj : error NU1102: Unable to find package Microsoft.AspNetCore.App.Runtime.win-x64 with version (= 10.0.16)
+<repo>\src\SecretScan\SecretScan.csproj : error NU1102:   - Found 3 version(s) in C:\Users\<user>\.nuget\packages [ Nearest version: 11.0.0 ]
+<repo>\src\SecretScan\SecretScan.csproj : error NU1102:   - Found 0 version(s) in C:\Program Files\dotnet\library-packs
+<repo>\src\SecretScan\SecretScan.csproj : error NU1102: Unable to find package Microsoft.NETCore.App.Runtime.NativeAOT.win-x64 with version (= 10.0.16)
+<repo>\src\SecretScan\SecretScan.csproj : error NU1102:   - Found 2 version(s) in C:\Users\<user>\.nuget\packages [ Nearest version: 11.0.0 ]
+<repo>\src\SecretScan\SecretScan.csproj : error NU1102:   - Found 0 version(s) in C:\Program Files\dotnet\library-packs
+<repo>\src\SecretScan\SecretScan.csproj : error NU1102: Unable to find package runtime.win-x64.Microsoft.DotNet.ILCompiler with version (= 10.0.16)
+<repo>\src\SecretScan\SecretScan.csproj : error NU1102:   - Found 2 version(s) in C:\Users\<user>\.nuget\packages [ Nearest version: 11.0.0 ]
+<repo>\src\SecretScan\SecretScan.csproj : error NU1102:   - Found 0 version(s) in C:\Program Files\dotnet\library-packs
+  Failed to restore <repo>\src\SecretScan\SecretScan.csproj (in 48 ms).
