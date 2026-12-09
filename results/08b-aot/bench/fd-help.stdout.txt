@@ -1,0 +1,14 @@
+Usage: secretscan [options] <root> [<root> ...]
+
+Recursively scans files under each root (a directory or a single file) for secrets
+using 14 rules adapted from the Gitleaks default configuration.
+
+Options:
+  --rule <id>     Only run this rule (repeatable).
+  --list-rules    Print the available rules and exit.
+  --help, -h      Show this help and exit.
+  --              Treat all following arguments as roots.
+
+Output (stdout): <path>:<line>: <rule-id> [REDACTED len=<N> fp=<sha256 prefix>]
+Summary and warnings are written to stderr.
+Exit codes: 0 = no findings, 1 = findings, 2 = usage error or root not found.

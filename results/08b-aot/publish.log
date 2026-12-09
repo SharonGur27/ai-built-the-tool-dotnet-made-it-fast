@@ -1,0 +1,5 @@
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+  SecretScan -> <repo>\src\SecretScan\bin\Release\net11.0\win-x64\secretscan.dll
+  Generating native code
+  SecretScan -> <repo>\artifacts\aot-net11-26984eb\
