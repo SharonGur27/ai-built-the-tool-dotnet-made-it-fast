@@ -1,3 +1,4 @@
+using System.Buffers;
 using SecretScan.Rules;
 
 namespace SecretScan.Scanning;
@@ -13,6 +14,23 @@ public static class Detector
 {
     public const string AllowMarker = "gitleaks:allow";
 
+    /// <summary>Non-ASCII UTF-16 code units whose invariant lower- or upper-case mapping is ASCII.</summary>
+    public static readonly SearchValues<char> NonAsciiCaseFoldingToAscii = SearchValues.Create(BuildNonAsciiCaseFoldingToAscii());
+
+    public static char[] BuildNonAsciiCaseFoldingToAscii()
+    {
+        var chars = new List<char>();
+        for (int c = 0x80; c <= char.MaxValue; c++)
+        {
+            if (char.ToLowerInvariant((char)c) < 0x80 || char.ToUpperInvariant((char)c) < 0x80)
+            {
+                chars.Add((char)c);
+            }
+        }
+
+        return [.. chars];
+    }
+
     public static List<Detection> Detect(string text, IReadOnlyList<Rule> rules)
     {
         var detections = new List<Detection>();
@@ -21,14 +39,28 @@ public static class Detector
             return detections;
         }
 
-        var lowered = text.ToLowerInvariant();
         int[]? newlines = null;
+
+        // Keyword gate. Gitleaks checks the lower-cased fragment for a keyword. For ASCII keywords that
+        // is exactly "the original text contains the keyword under OrdinalIgnoreCase" unless the text
+        // contains a non-ASCII character whose invariant lower/upper case is ASCII (e.g. U+212A KELVIN
+        // SIGN -> 'k'). Such texts are rare, so they use the original lower-cased gate; all other texts
+        // use one case-insensitive multi-string search per rule with no lower-cased copy.
+        // (A per-regex argument is not enough: slack-webhook-url's '.' lets a match omit the keyword.)
+        var useLoweredGate = text.AsSpan().ContainsAny(NonAsciiCaseFoldingToAscii);
+        string? lowered = null;
 
         foreach (var rule in rules)
         {
-            if (rule.Keywords.Count > 0 && !rule.Keywords.Any(k => lowered.Contains(k, StringComparison.Ordinal)))
+            if (rule.KeywordSearch is { } keywords)
             {
-                continue;
+                var pass = useLoweredGate
+                    ? LoweredContainsKeyword(rule, lowered ??= text.ToLowerInvariant())
+                    : text.AsSpan().ContainsAny(keywords);
+                if (!pass)
+                {
+                    continue;
+                }
             }
 
             for (var match = rule.Regex.Match(text); match.Success; match = match.NextMatch())
@@ -68,6 +100,19 @@ public static class Detector
             return c != 0 ? c : a.Start.CompareTo(b.Start);
         });
         return detections;
+    }
+
+    private static bool LoweredContainsKeyword(Rule rule, string lowered)
+    {
+        foreach (var keyword in rule.Keywords)
+        {
+            if (lowered.Contains(keyword, StringComparison.Ordinal))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /// <summary>

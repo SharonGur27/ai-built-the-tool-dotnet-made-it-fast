@@ -1,3 +1,4 @@
+using System.Buffers;
 using System.Text.RegularExpressions;
 
 namespace SecretScan.Rules;
@@ -33,6 +34,7 @@ public sealed class Rule
             throw new ArgumentException("Allowlist translations must correspond one-to-one with the originals.");
         }
 
+        KeywordSearch = keywords.Count > 0 ? SearchValues.Create(keywords.ToArray(), StringComparison.OrdinalIgnoreCase) : null;
         Regex = new Regex(translatedRegex, RuleRegexOptions);
         Allowlist = TranslatedAllowlistRegexes.Select(p => new Regex(p, RuleRegexOptions)).ToArray();
     }
@@ -49,6 +51,13 @@ public sealed class Rule
 
     /// <summary>Lower-case keywords; the rule only runs when the lower-cased text contains one of them.</summary>
     public IReadOnlyList<string> Keywords { get; }
+
+    /// <summary>
+    /// Case-insensitive multi-string search for <see cref="Keywords"/> over the original text, or
+    /// <see langword="null"/> when the rule has no keywords. Equivalent to "the lower-cased text
+    /// contains a keyword" for every text in which the rule regex can match (see Detector).
+    /// </summary>
+    public SearchValues<string>? KeywordSearch { get; }
 
     /// <summary>Shannon entropy threshold; 0 means no entropy check.</summary>
     public double Entropy { get; }

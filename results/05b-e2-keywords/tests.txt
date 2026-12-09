@@ -1,0 +1,4 @@
+Test run for <repo>\tests\SecretScan.Tests\bin\Release\net11.0\SecretScan.Tests.dll (.NETCoreApp,Version=v11.0)
+A total of 1 test files matched the specified pattern.
+
+Passed!  - Failed:     0, Passed:   191, Skipped:     0, Total:   191, Duration: 2 s - SecretScan.Tests.dll (net11.0)
