@@ -116,7 +116,9 @@ and report rejected experiments as clearly as successful ones.
 Every credential in `tests/`, `tools/CorpusGen` and the generated corpus is **synthetic**. The values are visibly
 fake (`FAKE`/`DUMMY`/`0000` markers, seeded random) or are the public documentation and example keys that the
 Gitleaks configuration itself allowlists, such as `AKIAIOSFODNN7EXAMPLE`. None of them is or ever was a working
-credential. Secret scanners, including GitHub secret scanning, may still flag them. The outputs of SecretScan and
+credential. Secret scanners, including GitHub secret scanning, may still flag them;
+[.github/secret_scanning.yml](.github/secret_scanning.yml) excludes `tests/fixtures/` and the Gitleaks TOML copies
+from GitHub secret scanning. The outputs of SecretScan and
 Gitleaks in `results/` and `presentation-assets/` are redacted. Never run Gitleaks with `--log-level debug` or
 `--log-level trace` on this repository, because trace output prints raw matched values.
 
