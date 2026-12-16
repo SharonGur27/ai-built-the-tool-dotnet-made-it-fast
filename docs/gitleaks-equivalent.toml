@@ -4,7 +4,7 @@
 # (MIT License, Copyright (c) 2019 Zachary Rice). There is deliberately no [extend] section and no
 # global [allowlist], so Gitleaks' default rules and global allowlists are not loaded.
 #
-# Closest equivalent invocation (Gitleaks is not installed on the build machine; unverified):
+# Closest equivalent invocation (verified against Gitleaks 8.30.1 on the corpora in results/09-gitleaks):
 #   gitleaks dir <path> --config docs/gitleaks-equivalent.toml --max-decode-depth 0 --redact --no-banner --report-format json --report-path <file>
 #
 # Note: the github-pat rule keeps its Gitleaks path allowlist below; SecretScan does not implement path allowlists.

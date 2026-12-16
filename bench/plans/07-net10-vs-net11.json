@@ -1,8 +1,8 @@
 { "variants": [
-  { "exe": "<repo>\\artifacts\\final-net10-ec387c8\\secretscan.exe", "name": "net10-real", "workdir": "<repo>", "args": ["corpus/runtime/src/libraries"] },
-  { "exe": "<repo>\\artifacts\\final-net11-ec387c8\\secretscan.exe", "name": "net11-real", "workdir": "<repo>", "args": ["corpus/runtime/src/libraries"] },
-  { "exe": "<repo>\\artifacts\\final-net10-ec387c8\\secretscan.exe", "name": "net10-synth", "workdir": "<repo>", "args": ["corpus/synthetic"] },
-  { "exe": "<repo>\\artifacts\\final-net11-ec387c8\\secretscan.exe", "name": "net11-synth", "workdir": "<repo>", "args": ["corpus/synthetic"] },
-  { "exe": "<repo>\\artifacts\\final-net10-ec387c8\\secretscan.exe", "name": "net10-empty", "workdir": "<repo>", "args": ["corpus/empty"] },
-  { "exe": "<repo>\\artifacts\\final-net11-ec387c8\\secretscan.exe", "name": "net11-empty", "workdir": "<repo>", "args": ["corpus/empty"] }
+  { "exe": "artifacts\\final-net10-ec387c8\\secretscan.exe", "name": "net10-real", "workdir": ".", "args": ["corpus/runtime/src/libraries"] },
+  { "exe": "artifacts\\final-net11-ec387c8\\secretscan.exe", "name": "net11-real", "workdir": ".", "args": ["corpus/runtime/src/libraries"] },
+  { "exe": "artifacts\\final-net10-ec387c8\\secretscan.exe", "name": "net10-synth", "workdir": ".", "args": ["corpus/synthetic"] },
+  { "exe": "artifacts\\final-net11-ec387c8\\secretscan.exe", "name": "net11-synth", "workdir": ".", "args": ["corpus/synthetic"] },
+  { "exe": "artifacts\\final-net10-ec387c8\\secretscan.exe", "name": "net10-empty", "workdir": ".", "args": ["corpus/empty"] },
+  { "exe": "artifacts\\final-net11-ec387c8\\secretscan.exe", "name": "net11-empty", "workdir": ".", "args": ["corpus/empty"] }
 ], "warmup": 1, "runs": 9 }

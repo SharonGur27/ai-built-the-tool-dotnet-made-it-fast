@@ -4,3 +4,11 @@ corpus/
 artifacts/
 *.user
 .vs/
+# Test results, traces and local diagnostics (not published)
+TestResults/
+*.nettrace
+*.etlx
+*.binlog
+*.trx
+.idea/
+results-local/

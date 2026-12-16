@@ -1,10 +1,10 @@
 { "variants": [
-  { "exe": "<repo>\\artifacts\\final-net11-ec387c8\\secretscan.exe", "name": "fd-real", "workdir": "<repo>", "args": ["corpus/runtime/src/libraries"] },
-  { "exe": "<repo>\\artifacts\\aot-net11-26984eb\\secretscan.exe", "name": "aot-real", "workdir": "<repo>", "args": ["corpus/runtime/src/libraries"] },
-  { "exe": "<repo>\\artifacts\\final-net11-ec387c8\\secretscan.exe", "name": "fd-synth", "workdir": "<repo>", "args": ["corpus/synthetic"] },
-  { "exe": "<repo>\\artifacts\\aot-net11-26984eb\\secretscan.exe", "name": "aot-synth", "workdir": "<repo>", "args": ["corpus/synthetic"] },
-  { "exe": "<repo>\\artifacts\\final-net11-ec387c8\\secretscan.exe", "name": "fd-empty", "workdir": "<repo>", "args": ["corpus/empty"] },
-  { "exe": "<repo>\\artifacts\\aot-net11-26984eb\\secretscan.exe", "name": "aot-empty", "workdir": "<repo>", "args": ["corpus/empty"] },
-  { "exe": "<repo>\\artifacts\\final-net11-ec387c8\\secretscan.exe", "name": "fd-help", "workdir": "<repo>", "args": ["--help"] },
-  { "exe": "<repo>\\artifacts\\aot-net11-26984eb\\secretscan.exe", "name": "aot-help", "workdir": "<repo>", "args": ["--help"] }
+  { "exe": "artifacts\\final-net11-ec387c8\\secretscan.exe", "name": "fd-real", "workdir": ".", "args": ["corpus/runtime/src/libraries"] },
+  { "exe": "artifacts\\aot-net11-26984eb\\secretscan.exe", "name": "aot-real", "workdir": ".", "args": ["corpus/runtime/src/libraries"] },
+  { "exe": "artifacts\\final-net11-ec387c8\\secretscan.exe", "name": "fd-synth", "workdir": ".", "args": ["corpus/synthetic"] },
+  { "exe": "artifacts\\aot-net11-26984eb\\secretscan.exe", "name": "aot-synth", "workdir": ".", "args": ["corpus/synthetic"] },
+  { "exe": "artifacts\\final-net11-ec387c8\\secretscan.exe", "name": "fd-empty", "workdir": ".", "args": ["corpus/empty"] },
+  { "exe": "artifacts\\aot-net11-26984eb\\secretscan.exe", "name": "aot-empty", "workdir": ".", "args": ["corpus/empty"] },
+  { "exe": "artifacts\\final-net11-ec387c8\\secretscan.exe", "name": "fd-help", "workdir": ".", "args": ["--help"] },
+  { "exe": "artifacts\\aot-net11-26984eb\\secretscan.exe", "name": "aot-help", "workdir": ".", "args": ["--help"] }
 ], "warmup": 1, "runs": 9 }
