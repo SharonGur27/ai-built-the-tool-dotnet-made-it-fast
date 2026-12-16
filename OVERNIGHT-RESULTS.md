@@ -1,6 +1,6 @@
 # SecretScan overnight results
 
-Talk: **"AI Built the Tool. .NET Made It Fast."**. Machine: AMD Ryzen AI 7 PRO 350 (8C/16T), Windows 11 10.0.26300,
+Machine: AMD Ryzen AI 7 PRO 350 (8C/16T), Windows 11 10.0.26300,
 AC power. SDK 11.0.101; runtimes 10.0.16 / 11.0.1. The machine restarted mid-run (during E2 measurement); the work
 was resumed from the last completed step and the interrupted partial data is preserved in `results/05-e2-keywords/`.
 

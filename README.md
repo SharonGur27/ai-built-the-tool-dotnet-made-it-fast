@@ -70,6 +70,10 @@ docs/RULES.md                   Rule table, translation notes, differences from 
 docs/gitleaks-rules-excerpt.toml  Verbatim excerpt of the Gitleaks default config (MIT)
 docs/gitleaks-equivalent.toml   Gitleaks config with exactly these 14 rules
 THIRD-PARTY-NOTICES.md          Gitleaks MIT license and what was adapted
+bench/BenchRunner/              Interleaved out-of-process benchmark runner (wall/CPU/peak WS/stdout SHA-256)
+bench/plans/, bench/scripts/    Benchmark plans and analysis scripts (stats, Speedscope/GC summaries, Gitleaks diff)
+results/                        Raw benchmark CSVs, traces and notes per experiment
+OVERNIGHT-RESULTS.md            Summary of the profiling, optimization and Gitleaks comparison results
 ```
 
 All credentials in fixtures and tests are synthetic (generated from a seeded `Random`, or visibly fake with
@@ -123,9 +127,14 @@ dotnet run --project src/SecretScan -c Release -f net11.0 -- corpus-out > actual
 gitleaks dir <path> --config docs/gitleaks-equivalent.toml --max-decode-depth 0 --redact --no-banner --report-format json --report-path <file>
 ```
 
-Gitleaks is not installed on the build machine, so this equivalence is unverified at runtime. Known differences
-(chunking of large files, MIME-based binary detection, Unicode edge cases, the github-pat path allowlist, ...) are
-listed in [docs/RULES.md](docs/RULES.md#differences-from-gitleaks).
+This equivalence was verified against Gitleaks 8.30.1 (see [results/09-gitleaks/notes.md](results/09-gitleaks/notes.md)
+and [OVERNIGHT-RESULTS.md](OVERNIGHT-RESULTS.md) §7). Comparing (path, line, rule id) with
+`bench/scripts/gitleaks-diff.ps1`, both tools report the same 97 findings on `corpus/runtime/src/libraries` and the
+same 176 findings on the synthetic corpus (which also match the CorpusGen oracle). On `tests/fixtures`, Gitleaks
+reports one extra finding, in `assets/blob.dat`, which SecretScan skips as binary by design. That verification also
+benchmarked both tools. The equivalence holds only for these corpora, with decoding disabled. Known differences
+(chunking of large files, MIME-based binary detection, name-based archive skipping, Unicode edge cases, the
+github-pat path allowlist, ...) are listed in [docs/RULES.md](docs/RULES.md#differences-from-gitleaks).
 
 ## License notice
 

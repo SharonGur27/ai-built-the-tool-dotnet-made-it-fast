@@ -34,9 +34,13 @@ against the secret, exactly like Gitleaks.
 
 Each file is decoded as one fragment, then for every rule:
 
-1. **Keyword gate** – the whole text is lower-cased (`ToLowerInvariant`); a rule with keywords only runs if the lowered
-   text contains one of them. This is semantic: `slack-webhook-url` uses an unescaped `.` in `hooks.slack.com`,
-   but its keyword is the literal host.
+1. **Keyword gate** – a rule with keywords only runs if the lower-cased text contains one of them. Gitleaks
+   lower-cases the fragment. For ASCII keywords that is equivalent to an `OrdinalIgnoreCase` search of the original
+   text, unless the text contains a non-ASCII character whose invariant lower- or upper-case is ASCII (e.g. U+212A
+   Kelvin sign). SecretScan therefore uses one `SearchValues<string>` (`OrdinalIgnoreCase`) `ContainsAny` per rule.
+   Only texts containing such a character fall back to `ToLowerInvariant` + ordinal `Contains` (`Detector.Detect`).
+   This is semantic: `slack-webhook-url` uses an unescaped `.` in `hooks.slack.com`, but its keyword is the literal
+   host.
 2. **FindAll** – all non-overlapping, leftmost-first matches over the whole text. RE2's leftmost-first semantics
    are the same preference order as .NET's backtracking engine for these regexes (no backreferences).
 3. **Trim** – `secret = strings.Trim(match, "\n")`; the end offset becomes `start + len(secret)`.
@@ -124,7 +128,13 @@ the original regex compiled in .NET agree (tested), and the translations reprodu
 - **Not implemented**: archive scanning, the global allowlist (the equivalent config has none and no
   `[extend] useDefault`), path allowlists, stopwords, `--max-target-megabytes`, git history scanning, the generic-rule
   dedupe filter, `secretGroup` overrides (none of the 14 rules sets one), composite/required rules.
-- **Symlinks**: SecretScan does not follow symlinks or junctions below a root; it skips directories named `.git`.
+- **Archives by file name**: with the default `--max-archive-depth 0`, Gitleaks skips files it identifies as
+  archives, and it identifies them by file name only. In `corpus/runtime/src/libraries` it skipped 117 plain-text
+  files this way (e.g. `Directory.Build.targets`, `ZipFileExtensions.*.cs`, `System.IO.Compression.Brotli.*`; list in
+  `results/09-gitleaks/real-gitleaks-archive-skipped-paths.txt`). SecretScan scans them.
+- **Empty files**: Gitleaks skips them; SecretScan reads them (they cannot produce findings).
+- **Symlinks and `.git`**: SecretScan does not follow symlinks or junctions below a root, and it skips directories
+  named `.git`. Gitleaks' `dir` scan walks into `.git` directories (observed on `tests/fixtures/.git/config`).
 
 ## Equivalent Gitleaks configuration
 
@@ -135,4 +145,12 @@ the original regex compiled in .NET agree (tested), and the translations reprodu
 gitleaks dir <path> --config docs/gitleaks-equivalent.toml --max-decode-depth 0 --redact --no-banner --report-format json --report-path <file>
 ```
 
-Gitleaks is **not installed** on the machine this was built on, so this equivalence has not been verified at runtime.
+This equivalence was verified against Gitleaks 8.30.1 (see
+[results/09-gitleaks/notes.md](../results/09-gitleaks/notes.md)):
+- `corpus/runtime/src/libraries`: 97/97 identical findings by (path, line, rule id).
+- Synthetic corpus: 176/176 identical findings, which also match the CorpusGen oracle.
+- `tests/fixtures`: 19 vs 20. The only extra Gitleaks finding is `assets/blob.dat`, which shows the "Binary
+  detection" difference above.
+
+This verification holds only for these corpora with decoding disabled. The differences listed above still apply in
+general.
