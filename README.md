@@ -17,6 +17,8 @@ kept two and rejected one. Every step is in the Git history with the raw measure
 | Native AOT | same code, `PublishAot` | startup 405 → 85 ms (−79 %), 2.7 MB exe; the scan-time saving equals the startup saving |
 | vs Gitleaks 8.30.1 | same 14 rules, identical findings on both corpora | 7.2 s vs 0.97 s (AOT) on this workload only |
 
+**Slides:** [presentation-assets/slides.pdf](presentation-assets/slides.pdf) (.NET Conf Israel 2026 deck, 25 slides).
+
 Start with [OVERNIGHT-RESULTS.md](OVERNIGHT-RESULTS.md) (full report),
 [presentation-assets/MANIFEST.md](presentation-assets/MANIFEST.md) (slide tables, claims to avoid) and
 [docs/HISTORY.md](docs/HISTORY.md) (commit-by-commit story and public-release notes).
@@ -193,7 +195,7 @@ results/                        Raw benchmark CSVs, Speedscope profiles and note
 OVERNIGHT-RESULTS.md            Summary of the profiling, optimization and Gitleaks comparison results
 .github/agents/                 The .NET Performance Engineer custom agent
 .github/skills/                 The dotnet-performance-engineering skill (methodology + references)
-presentation-assets/            Talk slides data, code before/after, recorded demo outputs, demo.ps1
+presentation-assets/            Talk deck (slides.pdf), slide data, code before/after, recorded demo outputs, demo.ps1
 docs/HISTORY.md                 Commit-by-commit story, original→public commit-id map, public-release redactions
 global.json                     SDK pin (11.0.100, latestFeature roll-forward)
 LICENSE                         MIT
