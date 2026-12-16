@@ -1,0 +1,25 @@
+
+Tool                       Wall ms Exit Findings SHA-256 (12)              Matches oracle
+----                       ------- ---- -------- ------------              --------------
+Gitleaks 8.30.1            1081.00    1      176 (order not deterministic) -
+SecretScan baseline (JIT)   713.00    1      176 ED2C7941B116              True
+SecretScan optimized (JIT)  340.00    1      176 ED2C7941B116              True
+SecretScan Native AOT       273.00    1      176 ED2C7941B116              True
+
+
+Oracle corpus/synthetic-expected.txt SHA-256: ED2C7941B116  (exit code 1 = findings present, by design)
+Sample redacted output (optimized):
+  corpus/synthetic/account/begin8/height8/config_00225.json:538: stripe-access-token [REDACTED len=42 fp=a5afc311]
+  corpus/synthetic/account/obey1/release6/deploy_03219.py:299: github-pat [REDACTED len=40 fp=ddc8f4e9]
+  corpus/synthetic/api/request1/body4/file_03667.js:410: shopify-access-token [REDACTED len=38 fp=7d3aebbf]
+
+Gitleaks vs SecretScan optimized, (path, line, rule) tuples:
+
+SecretScan         : 176
+SecretScanDistinct : 176
+Gitleaks           : 176
+GitleaksDistinct   : 176
+OnlySecretScan     : 0
+OnlyGitleaks       : 0
+
+
